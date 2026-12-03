@@ -1,0 +1,17 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": [
+    "src",
+    "../site/src/base64.ts",
+    "../site/src/pairingCode.ts",
+    "../site/src/path.ts",
+    "../site/src/routeFormat.ts",
+    "../site/src/slots.ts",
+    "../site/src/text.ts",
+    "../site/src/token.ts"
+  ]
+}
