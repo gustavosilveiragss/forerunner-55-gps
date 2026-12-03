@@ -1,0 +1,12 @@
+node_modules/
+dist/
+watch/out/
+.wrangler/
+.dev.vars
+.env
+*.der
+.env.*
+*.pem
+watch/generated/
+watch/emu/generated/
+__pycache__/

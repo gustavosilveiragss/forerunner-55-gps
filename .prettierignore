@@ -1,0 +1,6 @@
+dist
+watch/generated
+watch/out
+.wrangler
+package-lock.json
+watch/emu/generated
