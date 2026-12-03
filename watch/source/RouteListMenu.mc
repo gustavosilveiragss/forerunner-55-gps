@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
@@ -7,10 +8,14 @@ module RouteListMenu {
     const MEMORY_INDEX = RouteStore.SLOT_COUNT + 2;
     const SETTINGS_INDEX = RouteStore.SLOT_COUNT + 3;
     const BYTES_PER_KILOBYTE = 1024;
+    const MEMORY_STORAGE_KEY = "memoryLowest";
 
+    // Menor memória livre vista na última atualização. Fica no Storage para aparecer já ao abrir o app.
     var lowestKnownBytes as Number = 0;
 
     function build() as WatchUi.Menu2 {
+        loadLowestKnown();
+
         var menu = new WatchUi.Menu2({ :title => Text.load(Rez.Strings.AppName) });
         for (var slot = 1; slot <= RouteStore.SLOT_COUNT; slot++) {
             menu.addItem(new WatchUi.MenuItem(slotLabel(slot), null, slot, null));
@@ -18,14 +23,7 @@ module RouteListMenu {
 
         menu.addItem(new WatchUi.MenuItem(Text.load(Rez.Strings.RefreshLabel), null, :refresh, null));
         menu.addItem(new WatchUi.MenuItem(Text.load(Rez.Strings.PairingLabel), null, :pairing, null));
-        menu.addItem(
-            new WatchUi.MenuItem(
-                Text.load(Rez.Strings.MemoryLabel),
-                Text.load(Rez.Strings.MemoryUnknown),
-                :memory,
-                null
-            )
-        );
+        menu.addItem(new WatchUi.MenuItem(Text.load(Rez.Strings.MemoryLabel), memoryText(), :memory, null));
         menu.addItem(new WatchUi.MenuItem(Text.load(Rez.Strings.SettingsLabel), null, :settings, null));
         return menu;
     }
@@ -56,12 +54,26 @@ module RouteListMenu {
         relabelSlots(menu);
 
         setSubLabel(menu, REFRESH_INDEX, status);
-        if (lowestFreeBytes > 0) {
-            lowestKnownBytes = lowestFreeBytes;
+        if (lowestFreeBytes > 0 && lowestFreeBytes != lowestKnownBytes) {
+            rememberLowest(lowestFreeBytes);
             setSubLabel(menu, MEMORY_INDEX, memoryText());
         }
 
         WatchUi.requestUpdate();
+    }
+
+    function loadLowestKnown() as Void {
+        var stored = Application.Storage.getValue(MEMORY_STORAGE_KEY);
+        lowestKnownBytes = stored instanceof Number && stored > 0 ? stored : 0;
+    }
+
+    function rememberLowest(bytes as Number) as Void {
+        lowestKnownBytes = bytes;
+
+        // Sem espaço no Storage o valor vale até fechar o app.
+        try {
+            Application.Storage.setValue(MEMORY_STORAGE_KEY, bytes);
+        } catch (exception) {}
     }
 
     function memoryText() as String {
